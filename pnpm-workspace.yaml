@@ -12,5 +12,7 @@ overrides:
   deepmerge-ts: 8.0.2
   # GHSA-7589-6fvf-x4pw
   '@prisma/config@7.10.1>effect': 3.22.1
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f
+  cross-spawn: 7.1.1
   source-map-js: 1.2.2
   sharp@0.35: 0.35.5
