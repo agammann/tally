@@ -20,7 +20,7 @@ This is a software product, not a contest submission. It runs without a paid ser
 
 ## Start a private installation
 
-Requirements: Node.js **24.11.0 or later in 24.x**, **pnpm 11.19.0**, Docker with **Compose 2.24.4 or later**. Ports 3000, 3001 (optional storefront), and 55487 (local PostgreSQL) must be free. These commands work from a checked-out source directory in PowerShell or a POSIX shell.
+Requirements for this source checkout: Node.js **24.11.0 or later in 24.x, or 26.x**, **pnpm 11.19.0**, Docker with **Compose 2.24.4 or later**. The container build uses Node 26. Ports 3000, 3001 (optional storefront), and 55487 (local PostgreSQL) must be free. These commands work from a checked-out source directory in PowerShell or a POSIX shell. The published v2.0.2 source archive retains its Node 24 instructions.
 
 The PostgreSQL 18 instructions below apply to the [v2.0.2 tagged source](https://github.com/agammann/tally/releases/tag/v2.0.2), which includes `compose.postgres18-init.yaml`. The published [v1.0.1 release](https://github.com/agammann/tally/releases/tag/v1.0.1) contains older PostgreSQL 17 source and does not include that override; if using that release archive, follow the README included in the archive. Version 2.0.2 preserves that older release and makes the PostgreSQL major-version installation boundary explicit. The source contains the application, migrations, SDK, MIT license, and operations documentation; it is not a prebuilt application container.
 

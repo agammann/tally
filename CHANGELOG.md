@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add Node 26 support to the self-hosted source and container while retaining the Node 24 local runtime. The full verification and PostgreSQL cutover jobs exercise both supported Node lines. The published v2.0.2 release remains unchanged.
+
 ## 2.0.2
 
 - Ship the Prisma dependency fix from [#50](https://github.com/agammann/tally/pull/50) in the tagged application source. The lockfile now resolves Prisma's transitive Effect dependency to 3.22.1 for [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).

@@ -4,7 +4,7 @@ Use the root README for a fresh installation. Compose runs PostgreSQL 18.4 with 
 
 ## Configuration
 
-`pnpm run init` generates random database, session and setup secrets in `.env` and copies it to `apps/tally/.env.local`. Node 24.11.0 or later in 24.x and pnpm 11.19.0 are required. For Compose the database URL is overridden to the internal `db` host; for local Node development it uses loopback port 55487. Never put the authentication secret or setup token in `NEXT_PUBLIC_*`, source control, images, logs or client configuration. The public ingestion UUID is safe to embed and is write-only.
+`pnpm run init` generates random database, session and setup secrets in `.env` and copies it to `apps/tally/.env.local`. This source checkout requires Node 24.11.0 or later in 24.x, or Node 26.x, and pnpm 11.19.0; the container uses Node 26. For Compose the database URL is overridden to the internal `db` host; for local Node development it uses loopback port 55487. Never put the authentication secret or setup token in `NEXT_PUBLIC_*`, source control, images, logs or client configuration. The public ingestion UUID is safe to embed and is write-only.
 
 First-owner setup requires the server token and uses a transaction with a singleton installation row, preventing concurrent ownership creation. After setup the token cannot create another owner. Remove `SETUP_TOKEN` from server configuration after successful setup if desired, then restart the app. Owner recovery does not require that token.
 
