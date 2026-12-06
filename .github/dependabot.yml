@@ -22,6 +22,8 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "tally-private-app"
+      - dependency-name: "postgres"
+        versions: ["19.x"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
