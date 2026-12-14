@@ -2,6 +2,8 @@
 
 **Every agent action counts.**
 
+[Try the SDK locally](#first-events-in-a-fresh-project) with Node alone.
+
 **Use Tally online:** [tally.alx21.chatgpt.site](https://tally.alx21.chatgpt.site)
 
 Sign in with ChatGPT to create your own projects and view telemetry in the hosted service. Follow the [hosted integration guide](https://tally.alx21.chatgpt.site/guide) to connect your application.
@@ -17,6 +19,27 @@ This is a software product, not a contest submission. It runs without a paid ser
 **Version 2.0.2:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
 
 ![Tally dashboard showing real reference tool observations](docs/assets/dashboard-desktop.png)
+
+## First events in a fresh project
+
+From the checkout root with Node 24.11+ in 24.x or Node 26, copy the dependency-free SDK source and [example](docs/quickstart.mjs) into a new sibling directory (POSIX shell). No install, database, account or browser is needed.
+
+```sh
+mkdir ../tally-first
+cp packages/sdk/src/index.ts ../tally-first/sdk.ts
+cp docs/quickstart.mjs ../tally-first/
+cd ../tally-first
+node quickstart.mjs
+```
+
+Expect `tool_started tool_finished success` each time.
+
+- `tool_started` means the SDK is about to call the fictional lookup.
+- `tool_finished` records how that same call ended. Here `success` means the lookup returned normally. You can pair the two events by their shared `invocationId`.
+
+The script wraps one fictional lookup and flushes to a temporary HTTP receiver on 127.0.0.1. It checks the received batch for a shared invocation ID and rejects the sample marker used in both input and result. It prints only event labels and the outcome, then closes the receiver. Nothing reaches a dashboard.
+
+For an installed application, use [the SDK package](#install-the-sdk-in-another-application) and import from `@tally-local/sdk`. Replace the temporary endpoint and random ID with your own collector and public project ID. Match your Setup allowlists and keep inputs out of labels. See [integration](docs/INTEGRATION.md).
 
 ## Start a private installation
 
