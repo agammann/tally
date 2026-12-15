@@ -11,6 +11,7 @@ for (const setupRequired of [false, true]) {
     await page.goto('/');
     const trace = page.getByRole('region', { name: 'Parcel lookup' });
     await expect(trace).toContainText(/Expected start.*tool_started.*Expected finish.*tool_finished.*success/s);
+    await expect(trace.locator('dd').filter({ hasText: 'success' }).getByText(events[0].invocationId, { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: setupRequired ? 'Create owner' : 'Sign in' })).toBeEnabled();
     await trace.locator('summary').press('Enter');
     const saved = JSON.parse(await trace.locator('pre').innerText());

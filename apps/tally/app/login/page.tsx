@@ -14,10 +14,10 @@ function SavedTrace() {
         <dt>Expected finish</dt>
         <dd>
           <code>{finish.kind}</code> · <strong>{finish.outcome}</strong>
+          <span className="muted"> · Shared invocation ID <code>{start.invocationId}</code></span>
           <br />The lookup returned normally in {finish.durationMs?.toFixed(2)} ms.
         </dd>
       </dl>
-      <p className="muted">Both events share the same invocation ID.<br /><code>{start.invocationId}</code></p>
       <details>
         <summary>View saved events</summary>
         <pre>{JSON.stringify(events, null, 2)}</pre>
