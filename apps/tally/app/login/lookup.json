@@ -1,0 +1,24 @@
+[
+  {
+    "schemaVersion": 1,
+    "eventId": "68c8f598-9d4e-4af8-b478-356f6b6dd78b",
+    "environment": "local",
+    "clientAt": "2026-12-15T02:50:43.003Z",
+    "tool": "lookup",
+    "invocationId": "4b9351e2-1ac5-4154-ae29-30fa59bf48df",
+    "source": "manual",
+    "kind": "tool_started"
+  },
+  {
+    "schemaVersion": 1,
+    "eventId": "f8e87284-0c28-4bbd-a3a5-bd0d3515760a",
+    "environment": "local",
+    "clientAt": "2026-12-15T02:50:43.003Z",
+    "tool": "lookup",
+    "invocationId": "4b9351e2-1ac5-4154-ae29-30fa59bf48df",
+    "source": "manual",
+    "kind": "tool_finished",
+    "outcome": "success",
+    "durationMs": 0.39354099999999903
+  }
+]

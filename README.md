@@ -2,6 +2,8 @@
 
 **Every agent action counts.**
 
+**Saved trace · fictional parcel lookup** — [View both SDK events](apps/tally/app/login/lookup.json). Expect `tool_started` when `lookup` begins, then `tool_finished` with `success` when it returns. The same `invocationId` connects them. You can also see this example on the self-hosted sign-in page before owner setup.
+
 [Try the SDK locally](#first-events-in-a-fresh-project) with Node alone.
 
 **Use Tally online:** [tally.alx21.chatgpt.site](https://tally.alx21.chatgpt.site)
