@@ -1,9 +1,26 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import events from './lookup.json';
+
+const savedEvents = JSON.stringify(events, null, 2);
+const downloadUrl = `data:application/json;charset=utf-8,${encodeURIComponent(savedEvents)}`;
 
 function SavedTrace() {
   const [start, finish] = events;
+  const idRef = useRef<HTMLElement>(null);
+  const [copyStatus, setCopyStatus] = useState('');
+
+  async function copyInvocationId() {
+    setCopyStatus('');
+    try {
+      await navigator.clipboard.writeText(start.invocationId);
+      setCopyStatus('Invocation ID copied.');
+    } catch {
+      if (idRef.current) window.getSelection()?.selectAllChildren(idRef.current);
+      setCopyStatus('Copy unavailable. Copy the invocation ID manually.');
+    }
+  }
+
   return (
     <section className="panel saved-trace" aria-labelledby="trace-title">
       <p className="muted">Saved SDK trace · Fictional example</p>
@@ -14,13 +31,20 @@ function SavedTrace() {
         <dt>Expected finish</dt>
         <dd>
           <code>{finish.kind}</code> · <strong>{finish.outcome}</strong>
-          <span className="muted"> · Shared invocation ID <code>{start.invocationId}</code></span>
+          <span className="muted"> · Shared invocation ID <code ref={idRef}>{start.invocationId}</code></span>
           <br />The lookup returned normally in {finish.durationMs?.toFixed(2)} ms.
         </dd>
       </dl>
+      <div className="filter-row">
+        <button type="button" onClick={copyInvocationId}>Copy invocation ID</button>
+        <a className="button" download="lookup.json" href={downloadUrl}>
+          Download trace (JSON)
+        </a>
+      </div>
+      <div role="status" className="muted mt-2">{copyStatus}</div>
       <details>
         <summary>View saved events</summary>
-        <pre>{JSON.stringify(events, null, 2)}</pre>
+        <pre>{savedEvents}</pre>
       </details>
       <p className="muted">Viewing this example sends no telemetry.</p>
     </section>

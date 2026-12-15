@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import events from '../../apps/tally/app/login/lookup.json' with { type: 'json' };
 
@@ -13,6 +14,30 @@ for (const setupRequired of [false, true]) {
     await expect(trace).toContainText(/Expected start.*tool_started.*Expected finish.*tool_finished.*success/s);
     await expect(trace.locator('dd').filter({ hasText: 'success' }).getByText(events[0].invocationId, { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: setupRequired ? 'Create owner' : 'Sign in' })).toBeEnabled();
+
+    const download = page.waitForEvent('download');
+    await trace.getByRole('link', { name: 'Download trace (JSON)' }).click();
+    const file = await download;
+    const downloaded = JSON.parse(await readFile(await file.path(), 'utf8'));
+    expect(downloaded).toEqual(events);
+
+    const writes = await page.evaluateHandle(() => {
+      const values: string[] = [];
+      navigator.clipboard.writeText = async text => { values.push(text); };
+      return values;
+    });
+    const copy = trace.getByRole('button', { name: 'Copy invocation ID' });
+    await copy.press('Enter');
+    await expect(trace.getByRole('status')).toHaveText('Invocation ID copied.');
+    expect(await writes.jsonValue()).toEqual([downloaded[0].invocationId]);
+
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+    });
+    await copy.click();
+    await expect(trace.getByRole('status')).toContainText('Copy unavailable');
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(events[0].invocationId);
+
     await trace.locator('summary').press('Enter');
     const saved = JSON.parse(await trace.locator('pre').innerText());
     expect(saved).toEqual(events);
