@@ -31,6 +31,7 @@ export function createTallyClient(config:Config){
     const response=await Promise.race([Promise.resolve().then(()=>transport(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ingestionId:config.ingestionId,events:batch}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,signal:ac.signal})),new Promise<never>((_,reject)=>{timeoutId=setTimeout(()=>{ac.abort();reject(new Error('timeout'));},timeout);})]);
     if(response.ok)return;
     if(response.status!==408&&response.status!==429&&response.status<500){inc('rejected',batch.length);return;}
+    inc('transportFailures');
    }catch{inc('transportFailures');}finally{if(timeoutId)clearTimeout(timeoutId);controllers.delete(ac);}
    if(attempt<retries&&enabled&&epoch===generation){inc('retries');await new Promise(resolve=>setTimeout(resolve,Math.min(1000,100*2**attempt)));}
   }
@@ -48,7 +49,7 @@ export function createTallyClient(config:Config){
     if(options.routeLabel&&config.allowedMetadata.routeLabels?.includes(options.routeLabel))fields.routeLabel=options.routeLabel;
     const w=options.workflow?.();if(w&&uuid(w.workflowId)&&config.allowedMetadata.workflowNames.includes(w.workflowName)){fields.workflowId=w.workflowId;fields.workflowName=w.workflowName;}
     emit({...fields,kind:'tool_started'} as Parameters<typeof emit>[0]);
-   }}catch{inc('rejected');}
+   }else if(enabled)inc('rejected');}catch{inc('rejected');}
    const finish=(result:unknown,error:boolean)=>{if(!id)return;try{
     let c:Classification;
     if(error){const abort=typeof result==='object'&&result!==null&&'name' in result&&result.name==='AbortError';c={outcome:abort?'cancellation':'failure'};const code=typeof result==='object'&&result!==null&&'code' in result?result.code:undefined;if(typeof code==='string')c.errorCode=code;}
