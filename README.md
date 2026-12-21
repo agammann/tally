@@ -22,7 +22,7 @@ Tally is a private, self-hosted monitor for explicitly instrumented WebMCP execu
 
 The self-hosted edition runs without a paid service or AI API key. The fictional Field Supply storefront demonstrates real telemetry ingestion with simulated orders.
 
-**Version 2.0.2:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
+**Version 2.0.3:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
 
 ![Tally dashboard showing real reference tool observations](docs/assets/dashboard-desktop.png)
 
@@ -49,11 +49,11 @@ For an installed application, use [the SDK package](#install-the-sdk-in-another-
 
 ## Start a private installation
 
-Requirements for this source checkout: Node.js **24.11.0 or later in 24.x, or 26.x**, **pnpm 11.19.0**, Docker with **Compose 2.24.4 or later**. The container build uses Node 26. Ports 3000, 3001 (optional storefront), and 55487 (local PostgreSQL) must be free. These commands work from a checked-out source directory in PowerShell or a POSIX shell. The published v2.0.2 source archive retains its Node 24 instructions.
+Requirements for this source checkout: Node.js **24.11.0 or later in 24.x, or 26.x**, **pnpm 11.19.0**, Docker with **Compose 2.24.4 or later**. The container build uses Node 26. Ports 3000, 3001 (optional storefront), and 55487 (local PostgreSQL) must be free. These commands work from a checked-out source directory in PowerShell or a POSIX shell. The v2.0.2 source archive retains its Node 24 instructions.
 
-The PostgreSQL 18 instructions below apply to the [v2.0.2 tagged source](https://github.com/agammann/tally/releases/tag/v2.0.2), which includes `compose.postgres18-init.yaml`. The published [v1.0.1 release](https://github.com/agammann/tally/releases/tag/v1.0.1) contains older PostgreSQL 17 source and does not include that override; if using that release archive, follow the README included in the archive. Version 2.0.2 preserves that older release and makes the PostgreSQL major-version installation boundary explicit. The source contains the application, migrations, SDK, MIT license, and operations documentation; it is not a prebuilt application container.
+The PostgreSQL 18 instructions below apply to the [v2.0.3 tagged source](https://github.com/agammann/tally/releases/tag/v2.0.3), which includes `compose.postgres18-init.yaml`. The published [v1.0.1 release](https://github.com/agammann/tally/releases/tag/v1.0.1) contains older PostgreSQL 17 source and does not include that override; if using that release archive, follow the README included in the archive. The source contains the application, migrations, SDK, MIT license, and operations documentation; it is not a prebuilt application container.
 
-For a **new installation only**, first confirm that no previous Tally database exists in another Compose project, external volume, or bind mount. Existing installations must use the [PostgreSQL 17 to 18 migration instructions](docs/OPERATIONS.md#postgresql-17-to-18-migration); do not use the fresh-initialization override for an upgrade.
+For a **new installation only**, first confirm that no previous Tally database exists in another Compose project, external volume, or bind mount. For an existing installation, check the database major version first. Follow the [PostgreSQL 17 to 18 migration instructions](docs/OPERATIONS.md#postgresql-17-to-18-migration) for PostgreSQL 17 or the [application upgrade procedure](docs/OPERATIONS.md#upgrade-and-rollback) for a verified PostgreSQL 18 installation. Never use the fresh-initialization override for an upgrade.
 
 ```sh
 npm install --global pnpm@11.19.0
@@ -83,26 +83,26 @@ The initialization command copies local server settings into `apps/tally/.env.lo
 
 ## Install the SDK in another application
 
-Download `tally-local-sdk-2.0.2.tgz` and its `.sha256` file from the [v2.0.2 release](https://github.com/agammann/tally/releases/tag/v2.0.2). Compare the archive's SHA256 against the checksum before installation:
+Once [v2.0.3](https://github.com/agammann/tally/releases/tag/v2.0.3) is published, download `tally-local-sdk-2.0.3.tgz` and `tally-local-sdk-2.0.3.tgz.sha256` from its assets. Compare the archive's SHA256 against the checksum before installation:
 
 ```powershell
-Get-FileHash ./tally-local-sdk-2.0.2.tgz -Algorithm SHA256
+Get-FileHash ./tally-local-sdk-2.0.3.tgz -Algorithm SHA256
 ```
 
-On Linux use `sha256sum`, or on macOS use `shasum -a 256`. You can also build the same distributable format from a checked-out release:
+On Linux use `sha256sum`, or on macOS use `shasum -a 256`. To build locally, including before publication, run these commands from the source root after `pnpm install --frozen-lockfile`:
 
 ```sh
 pnpm --filter @tally-local/sdk build
 pnpm --filter @tally-local/sdk pack --pack-destination artifacts
 ```
 
-Copy the downloaded archive, or `artifacts/tally-local-sdk-2.0.2.tgz` from your source build, to an independent application and run:
+Copy the downloaded archive, or `artifacts/tally-local-sdk-2.0.3.tgz` from your source build, to an independent application and run:
 
 ```sh
-npm install ./tally-local-sdk-2.0.2.tgz
+npm install ./tally-local-sdk-2.0.3.tgz
 ```
 
-The archive contains ESM, CommonJS and TypeScript declarations, with **no runtime dependencies or monorepo imports**. Use the copyable project-specific example in Setup and the [integration guide](docs/INTEGRATION.md). SDK version **2.0.2** sends event schema **1**; the versions are independent. The coordinated 2.0.2 package label follows the installation release; the SDK public API and schema 1 fields remain compatible with 1.x.
+The archive contains ESM, CommonJS and TypeScript declarations, with **no runtime dependencies or monorepo imports**. Use the copyable project-specific example in Setup and the [integration guide](docs/INTEGRATION.md). SDK version **2.0.3** sends event schema **1**; the versions are independent. The coordinated 2.0.3 package label follows the installation release; the SDK public API and schema 1 fields remain compatible with 1.x.
 
 ## Reference storefront
 
@@ -113,7 +113,7 @@ pnpm --filter @tally-local/sdk build
 pnpm reference
 ```
 
-Open `http://localhost:3001` after starting the local reference storefront. In Tally, create a separate project named Reference storefront using the prefilled reference allowlists and origin `http://localhost:3001`. Copy its public ingestion identifier to the storefront and connect. Run the manual test buttons, ordinary product controls, or native tools where supported. Use **v1 + delivery failure**, then **v2 + the same scenario** to observe the corrected release. Use the slow and cancellation scenarios to inspect latency and outcome handling. Saving a simulated order persists it to this browser before recording workflow completion; it does not process a payment.
+Open `http://localhost:3001` after starting the local reference storefront. In Tally, create a separate project named Reference storefront using the prefilled reference allowlists and origin `http://localhost:3001`. Copy its public ingestion identifier to the storefront and connect. Run the manual test buttons, ordinary product controls, or native tools where supported. Use **v1 + delivery failure**, then **v2 + the same scenario** to observe the corrected release. Slow response simulates a 1.2-second delay. For cancellation, click **Cancel execution** during the simulated 2.5-second delay. **Flush telemetry** shows the local SDK counters, including when the queue is empty. Saving a simulated order persists it to this browser before recording workflow completion; it does not process a payment.
 
 Manual tests, ordinary application controls and native callbacks have distinct application-reported source labels. Support detection alone is never proof of a native execution. See [compatibility](docs/COMPATIBILITY.md).
 

@@ -52,3 +52,20 @@ for (const setupRequired of [false, true]) {
     expect(requests).toEqual(['GET /api/setup']);
   });
 }
+
+for (const [name, response] of [
+  ['JSON error', { status: 503, json: { error: 'Unavailable' } }],
+  ['failed status with a boolean', { status: 503, json: { setupRequired: false } }],
+  ['plain text error', { status: 503, body: 'Unavailable' }],
+  ['missing setup flag', { status: 200, json: {} }],
+  ['non-boolean setup flag', { status: 200, json: { setupRequired: 'false' } }],
+  ['invalid JSON', { status: 200, body: '{' }],
+] as const) {
+  test(`setup check keeps submission disabled on ${name}`, async ({ page }) => {
+    await page.route('**/api/setup', route => route.fulfill(response));
+    await page.goto('/login');
+    await expect(page.getByText('Unable to connect. Check application readiness.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    await expect(page.getByRole('region', { name: 'Parcel lookup' })).toBeVisible();
+  });
+}

@@ -51,9 +51,29 @@ function SavedTrace() {
   );
 }
 
-export default function Login(){const [setup,setSetup]=useState(false),[ready,setReady]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{fetch('/api/setup').then(r=>r.json()).then(d=>{setSetup(d.setupRequired);setReady(true);}).catch(()=>setError('Unable to connect. Check application readiness.'));},[]);
- async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const f=new FormData(e.currentTarget);const body=setup?Object.fromEntries(f):{email:f.get('email'),password:f.get('password')};try{const r=await fetch(setup?'/api/setup':'/api/auth/sign-in/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const d=await r.json();throw Error(d.error?.message??d.error??d.message??'Sign-in failed');}if(setup){setSetup(false);setError('Owner created. Sign in with your new credentials.');}else window.location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Request failed');}finally{setBusy(false);}}
+export default function Login(){
+ const [setup, setSetup] = useState<boolean | null>(null);
+ const [error, setError] = useState('');
+ const [busy, setBusy] = useState(false);
+ const ready = setup !== null;
+
+ useEffect(() => {
+   let active = true;
+   async function checkSetup() {
+     try {
+       const response = await fetch('/api/setup');
+       if (!response.ok) throw new Error('Setup check failed');
+       const data = await response.json();
+       if (typeof data?.setupRequired !== 'boolean') throw new Error('Invalid setup response');
+       if (active) setSetup(data.setupRequired);
+     } catch {
+       if (active) setError('Unable to connect. Check application readiness.');
+     }
+   }
+   void checkSetup();
+   return () => { active = false; };
+ }, []);
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!ready||busy)return;setBusy(true);setError('');const f=new FormData(e.currentTarget);const body=setup?Object.fromEntries(f):{email:f.get('email'),password:f.get('password')};try{const r=await fetch(setup?'/api/setup':'/api/auth/sign-in/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const d=await r.json();throw Error(d.error?.message??d.error??d.message??'Sign-in failed');}if(setup){setSetup(false);setError('Owner created. Sign in with your new credentials.');}else window.location.assign('/');}catch(e){setError(e instanceof Error?e.message:'Request failed');}finally{setBusy(false);}}
  return <main className="auth"><div className="auth-brand"><span className="mark">Ⅲ╱</span> Tally</div><p className="muted">Every agent action counts.</p>
  <div className="auth-panels">
    <SavedTrace />

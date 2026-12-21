@@ -1,5 +1,11 @@
 # Tally release readiness
 
+## Version 2.0.3 preparation
+
+This coordinated source and SDK patch corrects retry and tool rejection counters and excludes terminal-only invocations from direct summaries. It also fixes narrow storefront layouts and requires a successful setup response with a boolean `setupRequired` before submission. The SDK API, event schema 1 and application migrations are unchanged. The hosted SDK has its own release cycle.
+
+Publication requires both Node 24 and Node 26 verification and PostgreSQL upgrade jobs to pass on the exact main commit. The publisher uses the Node 26 SDK archive and both checksum files from that run. Earlier release evidence below applies to the versions indicated.
+
 ## Version 2.0.2 dependency update
 
 This release ships the Prisma dependency fix from [#50](https://github.com/agammann/tally/pull/50) in the tagged application source. The lockfile resolves Effect 3.22.1 for [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw). The [main verification run for the dependency fix](https://github.com/agammann/tally/actions/runs/45554669698) passed the application checks and PostgreSQL rehearsal. The release candidate must also pass the complete publisher gates at its own commit.

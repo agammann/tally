@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.0.3
 
+- Correct SDK diagnostics. Each HTTP 408, 429 or 5xx response increments `transportFailures`, even if the next attempt succeeds. An invalid or unlisted tool name increments `rejected` once per enabled invocation. The callback still runs. Retry limits, event IDs across retries and schema 1 are unchanged.
+- Exclude finishes without a start from direct invocation counts, outcomes and latency summaries. Reports still show missing starts separately.
+- Keep storefront controls within narrow screens and wrap diagnostics after flushing telemetry.
+- Keep sign-in and owner creation disabled when the setup check fails or returns an invalid response. Setup reads the SDK archive version from the package manifest using its default export.
+- Add a loopback SDK quickstart, a fictional parcel trace with copy and JSON download controls before sign-in, and an interactive demo.
+- Include the dependency updates already on main. No application migration is added. Existing PostgreSQL 18 installations use the [application upgrade procedure](https://github.com/agammann/tally/blob/v2.0.3/docs/OPERATIONS.md#upgrade-and-rollback). PostgreSQL 17 requires the [dump and restore procedure](https://github.com/agammann/tally/blob/v2.0.3/docs/OPERATIONS.md#postgresql-17-to-18-migration).
 - Add Node 26 support to the self-hosted source and container while retaining the Node 24 local runtime. The full verification and PostgreSQL cutover jobs exercise both supported Node lines. The published v2.0.2 release remains unchanged.
 
 ## 2.0.2
