@@ -83,13 +83,13 @@ The initialization command copies local server settings into `apps/tally/.env.lo
 
 ## Install the SDK in another application
 
-Once [v2.0.3](https://github.com/agammann/tally/releases/tag/v2.0.3) is published, download `tally-local-sdk-2.0.3.tgz` and `tally-local-sdk-2.0.3.tgz.sha256` from its assets. Compare the archive's SHA256 against the checksum before installation:
+Download `tally-local-sdk-2.0.3.tgz` and `tally-local-sdk-2.0.3.tgz.sha256` from the [v2.0.3 release](https://github.com/agammann/tally/releases/tag/v2.0.3). Before installing, check that the archive's SHA-256 hash matches the checksum.
 
 ```powershell
 Get-FileHash ./tally-local-sdk-2.0.3.tgz -Algorithm SHA256
 ```
 
-On Linux use `sha256sum`, or on macOS use `shasum -a 256`. To build locally, including before publication, run these commands from the source root after `pnpm install --frozen-lockfile`:
+On Linux use `sha256sum`, or on macOS use `shasum -a 256`. To build locally, run these commands from the source root after `pnpm install --frozen-lockfile`:
 
 ```sh
 pnpm --filter @tally-local/sdk build
