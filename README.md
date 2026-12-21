@@ -20,7 +20,7 @@ This repository contains the TypeScript SDK and the self-hosted edition describe
 
 Tally is a private, self-hosted monitor for explicitly instrumented WebMCP execution callbacks. Install the TypeScript SDK, execute tools in your own application, then inspect observed outcomes, latency, workflow completion, and release differences in the authenticated dashboard.
 
-This is a software product, not a contest submission. It runs without a paid service or AI API key. The fictional Field Supply storefront is an integration reference with real telemetry ingestion and simulated orders; it is not the only application the SDK supports.
+The self-hosted edition runs without a paid service or AI API key. The fictional Field Supply storefront demonstrates real telemetry ingestion with simulated orders.
 
 **Version 2.0.2:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
 
@@ -106,7 +106,10 @@ The archive contains ESM, CommonJS and TypeScript declarations, with **no runtim
 
 ## Reference storefront
 
+From the checkout root, build the SDK locally before starting the storefront. The Docker build leaves the compiled SDK inside the image.
+
 ```sh
+pnpm --filter @tally-local/sdk build
 pnpm reference
 ```
 
