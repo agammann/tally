@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel lookup · Tally</title>
+<style>
+:root { --nav:#12253d; --ink:#142138; --muted:#4d6179; --line:#d4dfea; --green:#0e714d; --mint:#71e3ad }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.48 Arial,Helvetica,sans-serif; background:#f4f7fa; color:var(--ink); font-variant-numeric:tabular-nums }
+main,header { width:min(1060px,92%); margin:auto }
+header,.row,.brand,footer,.metrics,.head,.kind { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:17px 0; border-bottom:1px solid var(--line) }
+.brand { font-size:26px; font-weight:bold; letter-spacing:-1px; gap:9px }
+a { color:inherit; text-underline-offset:4px; font-weight:bold }
+a:hover { text-decoration-thickness:2px }
+button,select,a,summary,small,footer,.label,.filter { font-size:14px }
+button,select { color:inherit; background:white; border:1px solid #bdcbd9; border-radius:7px; font-weight:600; padding:10px 15px; min-height:41px }
+button,select,summary { cursor:pointer }
+button:hover,select:hover,summary:hover { background:#eaf1f7 }
+:focus-visible { outline:3px solid #2675da; outline-offset:4px }
+h1,h2,p,pre { margin:0 }
+.head { margin:34px 0 22px }
+h1 { font-size:clamp(35px,4.1vw,54px); line-height:1.1; letter-spacing:-.06em; margin-bottom:5px }
+h2 { font-size:21px; letter-spacing:-.04em }
+.head p,footer,small,.stamp { color:var(--muted) }
+.options { display:flex; align-items:center; gap:12px }
+select { padding:11px 8px; font-size:16px; max-width:100% }
+.panel { background:var(--nav); color:white; border-radius:13px; position:relative; isolation:isolate; padding:28px 4%; overflow:hidden }
+.panel svg { position:absolute; inset:0 0 0 auto; height:100%; width:29%; z-index:-1 }
+.metrics { width:70%; align-items:stretch; gap:0 }
+.metrics>div { padding:0 5%; border-left:1px solid #41546a }
+.metrics>div:first-child { padding-left:0; border:none }
+.metrics>div:last-child { padding-right:0 }
+.label { color:#c3d4e5; font-weight:500 }
+strong { display:block; font-size:clamp(26px,3vw,40px); letter-spacing:-.046em; margin-top:4px; line-height:1.2 }
+#outcome { color:var(--mint) }
+.missing #outcome { color:#ffd592 }
+.panel p { max-width:69%; margin-top:20px; color:#eef6ff; line-height:1.48 }
+.panel small { display:block; margin-top:9px; color:#c3d4e5; max-width:69% }
+.events { margin-top:29px }
+.filter { display:flex; flex-wrap:wrap; gap:3px; padding:3px; background:#e1e8ef; border-radius:9px }
+.filter button { border:1px solid transparent; background:transparent; min-height:35px; padding:6px 14px }
+.filter button:hover { background:#edf4fc }
+.filter [aria-pressed=true] { background:white; box-shadow:0 1px 4px #11264124; color:#12253d }
+#rows { margin:14px 0 8px; background:white; border:1px solid var(--line); border-radius:12px }
+article { padding:23px 3% 22px 7%; position:relative; display:grid; grid-template-columns:30% 1fr auto; align-items:start; gap:6px 14px }
+article+article { border-top:1px solid var(--line) }
+article::before { content:""; position:absolute; top:30px; left:3.5%; transform:translateX(-50%); width:12px; height:12px; border-radius:100%; background:white; border:3px solid var(--green); z-index:1 }
+article.finish::before { background:var(--green); box-shadow:inset 0 0 0 2px white }
+.paired article:first-child::after { content:""; position:absolute; background:var(--green); top:39px; height:calc(100% + 1px); width:2px; left:calc(3.5% - 1px) }
+.separate article::before { border-color:#906122; background:white }
+code,pre,.stamp { font-family:ui-monospace,'Liberation Mono',Consolas,monospace; overflow-wrap:anywhere }
+.kind { font-weight:bold; gap:9px; justify-content:flex-start; flex-wrap:wrap; font-size:17px; line-height:1.8 }
+.kind span { color:var(--green); font:600 14px Arial,sans-serif; background:#dff6ea; padding:4px 7px; border-radius:5px }
+.stamp { font-size:14px }
+.id code { display:block; font-size:15px; color:#095d44; width:fit-content; background:#e2f6ed; padding:2px 5px; border-radius:4px; margin-top:2px }
+.separate .id code { color:#644415; background:#fff0cf }
+details { display:contents }
+details::details-content { grid-column:1/-1; min-width:0 }
+summary::-webkit-details-marker { display:none }
+summary::before { content:"+"; margin-right:5px }
+details[open] summary::before { content:"−" }
+summary { list-style:none; grid-column:3; grid-row:1; padding:9px; color:#314e69; font-weight:bold; border-radius:6px }
+pre { grid-column:1/-1; white-space:pre-wrap; background:#edf3f8; padding:16px; font-size:14px; border-radius:6px; margin-top:9px }
+#empty { padding:20px; color:var(--muted) }
+#count { display:block; margin:10px 0 20px }
+footer { flex-wrap:wrap; padding:17px 0 32px; border-top:1px solid var(--line) }
+@media(max-width:940px) {
+ .head { flex-wrap:wrap }
+ .metrics { width:80% }
+ .panel svg { width:23% }
+ article { grid-template-columns:1fr auto }
+ .id { grid-column:1/-1 }
+ summary { grid-column:2 }
+}
+@media(max-width:680px) {
+ header { padding:10px 0 }
+ .head { margin:19px 0 14px }
+ .options { width:100%; gap:8px }
+ select { flex:1; min-width:0; font-size:15px }
+ .panel { padding:17px 5% }
+ .metrics { display:grid; width:100%; grid-template-columns:1fr 1fr; row-gap:14px }
+ .metrics>div { padding:0; border:none }
+ .metrics>div:first-child { grid-column:1/-1 }
+ .panel svg { width:115px; height:92px; left:auto; right:0 }
+ .panel p,.panel small { max-width:none }
+ .panel p { margin-top:11px; line-height:1.35 }
+ strong { font-size:24px; margin-top:0 }
+ #outcome { font-size:32px }
+ .events { margin-top:15px }
+ .events>.row { flex-wrap:wrap; gap:5px }
+ .filter button { padding:7px 11px }
+ article { padding:13px 3% 12px 10%; gap:6px }
+ article::before { top:20px; left:5%; width:10px; height:10px }
+ .paired article:first-child::after { top:27px; left:calc(5% - 1px) }
+ .kind { font-size:15px; line-height:1.6; gap:4px }
+ summary { padding:7px 3px }
+ .id code { font-size:14px; letter-spacing:-.18px }
+ #rows { margin:10px 0 0 }
+}
+@media(max-width:360px) { .panel svg { width:87px; height:86px } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#12253d"/>
+      <path d="M7 8V24M13 8V24M19 8V24M25 8V24" stroke="white" stroke-width="2.5"/>
+      <path d="M4 21L28 11" stroke="#71e3ad" stroke-width="3"/>
+    </svg>Tally
+  </div>
+  <a href="https://github.com/agammann/tally">GitHub</a>
+</header>
+<main>
+  <div class="head">
+    <div>
+      <h1>Parcel lookup</h1>
+      <p>Fictional SDK trace · Signed-out view</p>
+    </div>
+    <div class="options">
+      <select id="scenario" aria-label="Trace scenario" autocomplete="off">
+        <option>Saved lookup</option>
+        <option>Simulate no finish</option>
+        <option>Simulate ID change</option>
+      </select>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <section class="panel" aria-label="Invocation result" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 330 208" aria-hidden="true">
+      <defs>
+        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="1.25" fill="#506880"/>
+        </pattern>
+      </defs>
+      <rect width="330" height="208" fill="url(#dots)"/>
+      <path d="M12 144H74L184 198L308 136" stroke="#80d5b2" fill="none" stroke-width="2" stroke-dasharray="5 5"/>
+      <g stroke="#9fe9c9" stroke-width="2" stroke-linejoin="round">
+        <path d="M103 60L183 21L263 60L183 101Z" fill="#337266"/>
+        <path d="M103 60L183 101V185L103 143Z" fill="#1c4950"/>
+        <path d="M263 60L183 101V185L263 143Z" fill="#153846"/>
+        <path d="M135 44L151 36L232 76V108L216 116V84Z" fill="#9fe9c9"/>
+        <path d="M116 105L146 120V139L116 124Z" fill="#9fe9c9"/>
+        <path d="M121 112L140 122M121 117L132 123" stroke="#163948"/>
+      </g>
+    </svg>
+    <div class="metrics">
+      <div><div class="label" id="mode"></div><strong id="outcome"></strong></div>
+      <div><div class="label">SDK duration</div><strong id="time"></strong></div>
+      <div><div class="label">Success rate</div><strong id="rate"></strong></div>
+    </div>
+    <p id="why"></p>
+    <small id="basis"></small>
+  </section>
+  <section class="events" aria-label="Event log">
+    <div class="row">
+      <h2>SDK events</h2>
+      <div class="filter" role="group" aria-label="Filter events">
+        <button data-kind="all">All</button>
+        <button data-kind="tool_started">Start</button>
+        <button data-kind="tool_finished">Finish</button>
+      </div>
+    </div>
+    <div id="rows"></div>
+    <small id="count" aria-live="polite"></small>
+  </section>
+  <footer>
+    <span>Local replay only · No parcel request or telemetry sent</span>
+    <a href="https://github.com/agammann/tally/blob/f7a248c9ac666aa4bf9f0a549ee9c669df57d0d5/apps/tally/app/login/lookup.json">Original lookup.json</a>
+    <a href="https://github.com/agammann/tally/blob/f7a248c9ac666aa4bf9f0a549ee9c669df57d0d5/docs/METRICS.md">Metric definitions</a>
+  </footer>
+</main>
+<template id="event">
+  <article>
+    <div><div class="kind"><code></code></div><div class="stamp"></div></div>
+    <div class="id"><small>invocationId</small><code></code></div>
+    <details><summary>JSON</summary><pre></pre></details>
+  </article>
+</template>
+<script>
+// Exact signed-out fixture in apps/tally/app/login/lookup.json.
+const saved = [
+  {
+    "schemaVersion": 1,
+    "eventId": "68c8f598-9d4e-4af8-b478-356f6b6dd78b",
+    "environment": "local",
+    "clientAt": "2026-12-15T02:50:43.003Z",
+    "tool": "lookup",
+    "invocationId": "4b9351e2-1ac5-4154-ae29-30fa59bf48df",
+    "source": "manual",
+    "kind": "tool_started"
+  },
+  {
+    "schemaVersion": 1,
+    "eventId": "f8e87284-0c28-4bbd-a3a5-bd0d3515760a",
+    "environment": "local",
+    "clientAt": "2026-12-15T02:50:43.003Z",
+    "tool": "lookup",
+    "invocationId": "4b9351e2-1ac5-4154-ae29-30fa59bf48df",
+    "source": "manual",
+    "kind": "tool_finished",
+    "outcome": "success",
+    "durationMs": 0.39354099999999903
+  }
+];
+const get = id => document.getElementById(id);
+const scenario = get('scenario');
+const filters = document.querySelectorAll('[data-kind]');
+let filter = 'all';
+
+// Single project and fixed metadata. Adapted from packages/shared/src/metrics.ts.
+// Only calls with a start enter this report. The simulations remove or
+// disassociate the finish, so no event group has competing terminals.
+function report(events) {
+  const calls = events.filter(e => e.kind === 'tool_started').map(start => {
+    const finish = events.find(e => e.kind === 'tool_finished' && e.invocationId === start.invocationId);
+    return {outcome:finish?.outcome ?? 'incomplete', duration:finish?.durationMs ?? null};
+  });
+  const success = calls.filter(call => call.outcome === 'success').length;
+  const failure = calls.filter(call => call.outcome === 'failure').length;
+  const total = success + failure;
+  return {call:calls[0], success, total, successRate:total ? success / total : null};
+}
+function eventRow(event) {
+  const row = get('event').content.firstElementChild.cloneNode(true);
+  row.querySelector('.kind code').textContent = event.kind;
+  row.querySelector('.stamp').textContent = event.clientAt.slice(11,23) + ' UTC';
+  row.querySelector('.id code').textContent = event.invocationId;
+  const details = row.querySelector('details');
+  details.querySelector('summary').setAttribute('aria-label', 'JSON for ' + event.kind);
+  details.querySelector('pre').textContent = JSON.stringify(event, null, 2);
+  if (event.kind === 'tool_finished') {
+    row.className = 'finish';
+    const badge = document.createElement('span');
+    badge.textContent = event.outcome;
+    row.querySelector('.kind').append(badge);
+  }
+  return row;
+}
+function render() {
+  const index = scenario.selectedIndex;
+  const events = saved.map(event => ({...event}));
+  if (index === 1) events.pop();
+  if (index === 2) events[1].invocationId = 'cb85df26-7346-4939-8597-378b22eadd62';
+  const {call, success, total, successRate} = report(events);
+  get('mode').textContent = index ? 'Simulated outcome' : 'Recorded outcome';
+  get('outcome').textContent = call.outcome;
+  get('outcome').closest('section').classList.toggle('missing', !total);
+  get('time').textContent = call.duration === null ? '—' : call.duration.toFixed(3) + ' ms';
+  get('rate').textContent = successRate === null ? '—' : successRate * 100 + '%';
+  get('why').textContent = [
+    'The same invocationId links the start to a successful finish. The SDK times the call even when timestamps match.',
+    'The start has no matching finish. The lookup may still be running or its finish event may be missing.',
+    'The invocationId values differ. The lookup has no matching finish. The successful finish has no matching start and counts separately as a missing-start record.'
+  ][index];
+  get('basis').textContent = total
+    ? success + ' success out of ' + total + ' completed call'
+    : 'No successes or failures to count. Rate and latency are unavailable.';
+
+  // Filtering changes only which event rows are visible.
+  const visible = events.filter(e => filter === 'all' || e.kind === filter);
+  const rows = get('rows');
+  rows.className = index === 2 ? 'separate' : visible.length === 2 ? 'paired' : '';
+  rows.replaceChildren(...visible.map(eventRow));
+  if (!visible.length) {
+    const message = document.createElement('p');
+    message.id = 'empty';
+    message.textContent = 'No finish event in this simulation. Choose All to see the start.';
+    rows.append(message);
+  }
+  for (const button of filters) button.setAttribute('aria-pressed', button.dataset.kind === filter);
+  get('count').textContent = visible.length + ' of ' + events.length + ' events shown · Filters leave the result unchanged.';
+}
+for (const button of filters) {
+  button.onclick = () => { filter = button.dataset.kind; render(); };
+}
+function showAll() {
+  filter = 'all';
+  render();
+}
+function reset() {
+  scenario.selectedIndex = 0;
+  showAll();
+}
+scenario.onchange = showAll;
+get('reset').onclick = reset;
+reset();
+</script>
+</body>
+</html>

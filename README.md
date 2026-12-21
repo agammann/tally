@@ -4,6 +4,10 @@
 
 [**Follow a fictional parcel lookup**](https://tally.alx21.chatgpt.site/#saved-trace) without signing in. The lookup started, but did it finish? In the [two SDK events](apps/tally/app/login/lookup.json), the same `invocationId` connects `tool_started` to `tool_finished` with **`success`**. The self-hosted sign-in page also shows the example before owner setup.
 
+**[Explore a parcel trace](https://project-demos.alx21.chatgpt.site/tally/)** · [Demo source](https://github.com/agammann/tally/blob/main/docs/try-it.html)
+
+Inspect the sample events without signing in or sending telemetry.
+
 [Try the SDK locally](#first-events-in-a-fresh-project) with Node alone.
 
 **Use Tally online:** [tally.alx21.chatgpt.site](https://tally.alx21.chatgpt.site)
