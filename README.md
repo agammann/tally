@@ -2,7 +2,7 @@
 
 **Every agent action counts.**
 
-**Saved trace · fictional parcel lookup** — [View both SDK events](apps/tally/app/login/lookup.json). Expect `tool_started` when `lookup` begins, then `tool_finished` with `success` when it returns. The same `invocationId` connects them. You can also see this example on the self-hosted sign-in page before owner setup.
+[**Follow a fictional parcel lookup**](https://tally.alx21.chatgpt.site/#saved-trace) without signing in. The lookup started, but did it finish? In the [two SDK events](apps/tally/app/login/lookup.json), the same `invocationId` connects `tool_started` to `tool_finished` with **`success`**. The self-hosted sign-in page also shows the example before owner setup.
 
 [Try the SDK locally](#first-events-in-a-fresh-project) with Node alone.
 
