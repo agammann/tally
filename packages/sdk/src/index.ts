@@ -47,7 +47,10 @@ export function createTallyClient(config:Config){
     id=crypto.randomUUID();started=now();fields={tool:definition.name,invocationId:id,source:sources.includes(options.source)?options.source:'unknown'};
     if(label(options.toolVersion))fields.toolVersion=options.toolVersion;
     if(options.routeLabel&&config.allowedMetadata.routeLabels?.includes(options.routeLabel))fields.routeLabel=options.routeLabel;
-    const w=options.workflow?.();if(w&&uuid(w.workflowId)&&config.allowedMetadata.workflowNames.includes(w.workflowName)){fields.workflowId=w.workflowId;fields.workflowName=w.workflowName;}
+    try{
+     const w=options.workflow?.();
+     if(w&&uuid(w.workflowId)&&config.allowedMetadata.workflowNames.includes(w.workflowName)){fields.workflowId=w.workflowId;fields.workflowName=w.workflowName;}
+    }catch{inc('rejected');}
     emit({...fields,kind:'tool_started'} as Parameters<typeof emit>[0]);
    }else if(enabled)inc('rejected');}catch{inc('rejected');}
    const finish=(result:unknown,error:boolean)=>{if(!id)return;try{
@@ -64,7 +67,12 @@ export function createTallyClient(config:Config){
    if(result instanceof Promise)return result.then((value:unknown)=>{finish(value,false);return value;},(error:unknown)=>{finish(error,true);throw error;});
    finish(result,false);return result;
   };
-  const descriptors=Object.getOwnPropertyDescriptors(definition);descriptors.execute={...descriptors.execute,value:wrapped};return Object.create(Object.getPrototypeOf(definition),descriptors) as T;
+  const descriptors=Object.getOwnPropertyDescriptors(definition);
+  const execute=descriptors.execute;
+  descriptors.execute=execute && 'get' in execute
+   ? {...execute,get:()=>wrapped}
+   : {...execute,value:wrapped};
+  return Object.create(Object.getPrototypeOf(definition),descriptors) as T;
  }
  const lifecycle=()=>{void flush();};const visibility=()=>{if(document.visibilityState==='hidden')lifecycle();};
  if(typeof window!=='undefined'){window.addEventListener('pagehide',lifecycle);document.addEventListener('visibilitychange',visibility);}

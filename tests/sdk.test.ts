@@ -2,6 +2,24 @@ import {describe,it,expect,vi} from 'vitest';import {createTallyClient,type Conf
 const base:Config={endpoint:'http://localhost:3000/api/v1/events',ingestionId:crypto.randomUUID(),environment:'test',allowedMetadata:{tools:['test'],errorCodes:['DELIVERY_UNAVAILABLE'],workflowNames:['checkout']},flushIntervalMs:30000};
 function setup(extra:Partial<Config>={}){const events:any[]=[];const fetch=vi.fn(async(_url:any,init:any)=>{events.push(...JSON.parse(init.body).events);return new Response('{}',{status:202});});return {events,fetch,t:createTallyClient({...base,fetch,...extra})};}
 describe('SDK contract',()=>{
+ it('keeps both tool events when optional workflow lookup throws',async()=>{
+  const {t,events}=setup();
+  const tool=t.wrapTool({name:'test',execute:()=>12},{source:'manual',workflow:()=>{throw Error('No context');}});
+  expect(tool.execute()).toBe(12);
+  await t.flush();
+  expect(events.map(e=>e.kind)).toEqual(['tool_started','tool_finished']);
+  expect(events[0].invocationId).toBe(events[1].invocationId);
+  expect(events[0].workflowId).toBeUndefined();
+  t.disable();
+ });
+ it('wraps an execute getter without mixing accessor and value descriptors',async()=>{
+  const {t,events}=setup();
+  const tool=t.wrapTool({name:'test',get execute(){return ()=>33;}},{source:'manual'});
+  expect(tool.execute()).toBe(33);
+  await t.flush();
+  expect(events.map(e=>e.kind)).toEqual(['tool_started','tool_finished']);
+  t.disable();
+ });
  it('reports failed HTTP attempts and both lost events without rejecting flush',async()=>{
   const fetch=vi.fn(async()=>new Response('private response',{status:503}));
   const {t}=setup({fetch,maxRetries:1});

@@ -1,4 +1,3 @@
-import {Prisma} from '../../../prisma/client';
 import {batchSchema, type TelemetryEvent} from '@tally-local/shared';
 import {db} from './db';
 import {HttpError} from './auth';
@@ -22,5 +21,5 @@ export async function ingest(body:unknown,origin:string|null,now=new Date()){
   if(quota.count>current.dailyQuota)throw new HttpError(429,'Project daily quota reached');
   await tx.event.createMany({data:unique.map((e:TelemetryEvent)=>({...e,projectId:p.id,clientAt:new Date(e.clientAt),receivedAt:now,...(e.workflowId?{workflowVersion:current.workflowVersion,workflowWindowMs:current.workflowWindowMs}:{})})),skipDuplicates:true});
   return {accepted:unique.length,duplicates:events.length-unique.length,schemaVersion:1};
- },{isolationLevel:Prisma.TransactionIsolationLevel.ReadCommitted,timeout:10000,maxWait:5000});
+ },{isolationLevel:'ReadCommitted',timeout:10000,maxWait:5000});
 }
