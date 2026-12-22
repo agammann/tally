@@ -22,7 +22,7 @@ Tally is a private, self-hosted monitor for explicitly instrumented WebMCP execu
 
 The self-hosted edition runs without a paid service or AI API key. The fictional Field Supply storefront demonstrates real telemetry ingestion with simulated orders.
 
-**Version 2.0.3:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
+**Version 2.0.4:** The supported scope is one owner, up to 20 projects, and reports over at most 50,000 retained events per project. Read the [stability and upgrade contract](docs/V1.md) and [executed-check report](docs/RELEASE-READINESS.md). The local npm scope `@tally-local` is provisional; no registry package has been published and availability of the name is not claimed. Tally is licensed under the [MIT License](LICENSE).
 
 ![Tally dashboard showing real reference tool observations](docs/assets/dashboard-desktop.png)
 
@@ -51,7 +51,7 @@ For an installed application, use [the SDK package](#install-the-sdk-in-another-
 
 Requirements for this source checkout: Node.js **24.11.0 or later in 24.x, or 26.x**, **pnpm 11.19.0**, Docker with **Compose 2.24.4 or later**. The container build uses Node 26. Ports 3000, 3001 (optional storefront), and 55487 (local PostgreSQL) must be free. These commands work from a checked-out source directory in PowerShell or a POSIX shell. The v2.0.2 source archive retains its Node 24 instructions.
 
-The PostgreSQL 18 instructions below apply to the [v2.0.3 tagged source](https://github.com/agammann/tally/releases/tag/v2.0.3), which includes `compose.postgres18-init.yaml`. The published [v1.0.1 release](https://github.com/agammann/tally/releases/tag/v1.0.1) contains older PostgreSQL 17 source and does not include that override; if using that release archive, follow the README included in the archive. The source contains the application, migrations, SDK, MIT license, and operations documentation; it is not a prebuilt application container.
+The PostgreSQL 18 instructions below apply to the [v2.0.4 tagged source](https://github.com/agammann/tally/releases/tag/v2.0.4), which includes `compose.postgres18-init.yaml`. The published [v1.0.1 release](https://github.com/agammann/tally/releases/tag/v1.0.1) contains older PostgreSQL 17 source and does not include that override; if using that release archive, follow the README included in the archive. The source contains the application, migrations, SDK, MIT license, and operations documentation; it is not a prebuilt application container.
 
 For a **new installation only**, first confirm that no previous Tally database exists in another Compose project, external volume, or bind mount. For an existing installation, check the database major version first. Follow the [PostgreSQL 17 to 18 migration instructions](docs/OPERATIONS.md#postgresql-17-to-18-migration) for PostgreSQL 17 or the [application upgrade procedure](docs/OPERATIONS.md#upgrade-and-rollback) for a verified PostgreSQL 18 installation. Never use the fresh-initialization override for an upgrade.
 
@@ -83,10 +83,10 @@ The initialization command copies local server settings into `apps/tally/.env.lo
 
 ## Install the SDK in another application
 
-Download `tally-local-sdk-2.0.3.tgz` and `tally-local-sdk-2.0.3.tgz.sha256` from the [v2.0.3 release](https://github.com/agammann/tally/releases/tag/v2.0.3). Before installing, check that the archive's SHA-256 hash matches the checksum.
+Download `tally-local-sdk-2.0.4.tgz` and `tally-local-sdk-2.0.4.tgz.sha256` from the [v2.0.4 release](https://github.com/agammann/tally/releases/tag/v2.0.4). Before installing, check that the archive's SHA-256 hash matches the checksum.
 
 ```powershell
-Get-FileHash ./tally-local-sdk-2.0.3.tgz -Algorithm SHA256
+Get-FileHash ./tally-local-sdk-2.0.4.tgz -Algorithm SHA256
 ```
 
 On Linux use `sha256sum`, or on macOS use `shasum -a 256`. To build locally, run these commands from the source root after `pnpm install --frozen-lockfile`:
@@ -96,13 +96,13 @@ pnpm --filter @tally-local/sdk build
 pnpm --filter @tally-local/sdk pack --pack-destination artifacts
 ```
 
-Copy the downloaded archive, or `artifacts/tally-local-sdk-2.0.3.tgz` from your source build, to an independent application and run:
+Copy the downloaded archive, or `artifacts/tally-local-sdk-2.0.4.tgz` from your source build, to an independent application and run:
 
 ```sh
-npm install ./tally-local-sdk-2.0.3.tgz
+npm install ./tally-local-sdk-2.0.4.tgz
 ```
 
-The archive contains ESM, CommonJS and TypeScript declarations, with **no runtime dependencies or monorepo imports**. Use the copyable project-specific example in Setup and the [integration guide](docs/INTEGRATION.md). SDK version **2.0.3** sends event schema **1**; the versions are independent. The coordinated 2.0.3 package label follows the installation release; the SDK public API and schema 1 fields remain compatible with 1.x.
+The archive contains ESM, CommonJS and TypeScript declarations, with **no runtime dependencies or monorepo imports**. Use the copyable project-specific example in Setup and the [integration guide](docs/INTEGRATION.md). SDK version **2.0.4** sends event schema **1**; the versions are independent. The coordinated 2.0.4 package label follows the installation release; the SDK public API and schema 1 fields remain compatible with 1.x.
 
 ## Reference storefront
 

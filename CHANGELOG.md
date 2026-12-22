@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4
+
+- Keep both SDK tool events when workflow lookup throws. Omit the workflow metadata and increment `rejected`.
+- Support tools that expose `execute` through a getter.
+- Keep ingestion at `ReadCommitted` without importing the Prisma runtime enum. Pin Prisma’s `mysql2` dependency to 3.25.0.
+
 ## 2.0.3
 
 - Correct SDK diagnostics. Each HTTP 408, 429 or 5xx response increments `transportFailures`, even if the next attempt succeeds. An invalid or unlisted tool name increments `rejected` once per enabled invocation. The callback still runs. Retry limits, event IDs across retries and schema 1 are unchanged.

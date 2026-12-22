@@ -1,5 +1,9 @@
 # Tally release readiness
 
+## Version 2.0.4 preparation
+
+This patch covers SDK workflow lookup failures, `execute` getters and ingestion without the Prisma runtime enum. The SDK API and event schema 1 are unchanged. Node 24 and 26 verification and PostgreSQL upgrade checks must pass on the release commit.
+
 ## Version 2.0.3 preparation
 
 This coordinated source and SDK patch corrects retry and tool rejection counters and excludes terminal-only invocations from direct summaries. It also fixes narrow storefront layouts and requires a successful setup response with a boolean `setupRequired` before submission. The SDK API, event schema 1 and application migrations are unchanged. The hosted SDK has its own release cycle.
