@@ -240,6 +240,11 @@ function eventRow(event) {
   }
   return row;
 }
+function completedCallBasis(success, total) {
+  return total
+    ? success + ' successful ' + (success === 1 ? 'call' : 'calls') + ' out of ' + total + ' completed ' + (total === 1 ? 'call' : 'calls')
+    : 'No successes or failures to count. Rate and latency are unavailable.';
+}
 function render() {
   const index = scenario.selectedIndex;
   const events = saved.map(event => ({...event}));
@@ -258,9 +263,7 @@ function render() {
     'The invocationId values differ. The lookup has no matching finish. The successful finish has no matching start and counts separately as a missing-start record.',
     'The matching finish reports a failure rather than success. This completed failed call counts in the rate denominator.'
   ][index];
-  get('basis').textContent = total
-    ? success + ' success out of ' + total + ' completed call'
-    : 'No successes or failures to count. Rate and latency are unavailable.';
+  get('basis').textContent = completedCallBasis(success, total);
 
   // Filtering changes only which event rows are visible.
   const visible = events.filter(e => filter === 'all' || e.kind === filter);
