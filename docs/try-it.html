@@ -124,6 +124,7 @@ footer { flex-wrap:wrap; padding:17px 0 32px; border-top:1px solid var(--line) }
         <option>Saved lookup</option>
         <option>Simulate no finish</option>
         <option>Simulate ID change</option>
+        <option>Simulate failed lookup</option>
       </select>
       <button id="reset">Reset</button>
     </div>
@@ -212,7 +213,7 @@ let filter = 'all';
 
 // Single project and fixed metadata. Adapted from packages/shared/src/metrics.ts.
 // Only calls with a start enter this report. The simulations remove or
-// disassociate the finish, so no event group has competing terminals.
+// disassociate the finish or change its outcome; no group has competing terminals.
 function report(events) {
   const calls = events.filter(e => e.kind === 'tool_started').map(start => {
     const finish = events.find(e => e.kind === 'tool_finished' && e.invocationId === start.invocationId);
@@ -244,6 +245,7 @@ function render() {
   const events = saved.map(event => ({...event}));
   if (index === 1) events.pop();
   if (index === 2) events[1].invocationId = 'cb85df26-7346-4939-8597-378b22eadd62';
+  if (index === 3) events[1] = {...events[1], outcome: "failure", durationMs: 42};
   const {call, success, total, successRate} = report(events);
   get('mode').textContent = index ? 'Simulated outcome' : 'Recorded outcome';
   get('outcome').textContent = call.outcome;
@@ -253,7 +255,8 @@ function render() {
   get('why').textContent = [
     'The same invocationId links the start to a successful finish. The SDK times the call even when timestamps match.',
     'The start has no matching finish. The lookup may still be running or its finish event may be missing.',
-    'The invocationId values differ. The lookup has no matching finish. The successful finish has no matching start and counts separately as a missing-start record.'
+    'The invocationId values differ. The lookup has no matching finish. The successful finish has no matching start and counts separately as a missing-start record.',
+    'The matching finish reports a failure rather than success. This completed failed call counts in the rate denominator.'
   ][index];
   get('basis').textContent = total
     ? success + ' success out of ' + total + ' completed call'
