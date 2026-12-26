@@ -29,7 +29,7 @@ All three rejected an unexpected argument. Navigating to the integration guide r
 
 ## Self-hosted verification paths
 
-Verified again September 10, 2026 in Playwright Chromium **153.0.8010.12**, with `--enable-features=WebMCPTesting`. The implementation accepts JSON encoded string arguments in `executeTool`, consistent with Chrome's imperative guide; older explainer examples using an object are not interchangeable with this tested implementation.
+The table below records the September 10, 2026 check in Playwright Chromium **153.0.8010.12**. That version accepted JSON-encoded strings as arguments to `executeTool`.
 
 | Capability | Executed result |
 | :--- | :--- |
@@ -44,7 +44,7 @@ Verified again September 10, 2026 in Playwright Chromium **153.0.8010.12**, with
 
 See [compact native evidence](verification/native-results.json). The native test waits for the visible flush completion before inspecting storage; a click alone is not persistence evidence. Other browsers and external agent products have not been verified.
 
-The browser suite covers manual/application paths separately from the native test. `scripts/native-check.ts` launches a separate Playwright Chromium with `--enable-features=WebMCPTesting`, records its exact version and capabilities, and uses the real browser `getTools` / `executeTool` APIs if present. It installs **no polyfill**. Missing draft capabilities produce an explicit unverified result, not a simulated pass. See `RELEASE-READINESS.md` and the released native evidence for the actual run.
+The browser suite covers manual/application paths separately from the native test. `scripts/native-check.ts` launches a separate Playwright Chromium with `--enable-features=WebMCP` and records its exact version and capabilities. When available, it uses the browser’s `getTools` and passes an argument object to `executeTool`. It installs **no polyfill**. Missing draft capabilities produce an explicit unverified result, not a simulated pass. See `RELEASE-READINESS.md` and the released native evidence for the actual run.
 
 To verify natively on a compatible interactive Chrome:
 
