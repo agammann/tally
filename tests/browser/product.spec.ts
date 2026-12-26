@@ -28,6 +28,33 @@ test('owner bootstrap, login, projects, real reference ingestion, failures, chec
  await ref.reload();await expect(ref.getByText('1 simulated orders saved',{exact:true})).toBeVisible();await ref.close();
 });
 
+test('a new workflow and a release change both start with an empty cart', async ({ page }) => {
+  await page.goto('http://localhost:3001/');
+  await page.getByLabel('Public ingestion identifier').fill(crypto.randomUUID());
+  const connect = page.getByRole('button', { name: 'Connect reference project' });
+  const add = page.getByRole('button', { name: 'Add Field notebook' });
+  const save = page.getByRole('button', { name: 'Save simulated order' });
+  await connect.click();
+  await add.click();
+  await expect(save).toBeEnabled();
+  await page.getByRole('button', { name: 'New workflow' }).click();
+  await expect(page.getByText('0 items', { exact: true })).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  await add.click();
+  await expect(save).toBeEnabled();
+  await page.getByLabel('Application release').selectOption('v2');
+  await expect(add).toBeDisabled();
+  await connect.click();
+  await expect(add).toBeEnabled();
+  await expect(save).toBeDisabled();
+  await add.click();
+  await save.click();
+  await expect(page.getByRole('status')).toContainText('Simulated order saved');
+  const orders = await page.evaluate(() => JSON.parse(localStorage.getItem('tally-reference-orders')!));
+  expect(orders.map((order: {products: string[]}) => order.products)).toEqual([['field-notebook']]);
+});
+
 for (const width of [320, 390]) {
   test(`storefront controls and flushed diagnostics fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

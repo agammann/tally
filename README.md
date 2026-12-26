@@ -113,7 +113,15 @@ pnpm --filter @tally-local/sdk build
 pnpm reference
 ```
 
-Open `http://localhost:3001` after starting the local reference storefront. In Tally, create a separate project named Reference storefront using the prefilled reference allowlists and origin `http://localhost:3001`. Copy its public ingestion identifier to the storefront and connect. Run the manual test buttons, ordinary product controls, or native tools where supported. Use **v1 + delivery failure**, then **v2 + the same scenario** to observe the corrected release. Slow response simulates a 1.2-second delay. For cancellation, click **Cancel execution** during the simulated 2.5-second delay. **Flush telemetry** shows the local SDK counters, including when the queue is empty. Saving a simulated order persists it to this browser before recording workflow completion; it does not process a payment.
+Open `http://localhost:3001` after starting the local reference storefront. In Tally, create a separate project named Reference storefront using the prefilled reference allowlists and origin `http://localhost:3001`. Copy its public ingestion identifier to the storefront and connect. Run the manual test buttons, ordinary product controls, or native tools where supported.
+
+1. Choose **v1** and the **Delivery lookup failure** scenario. Select **Check delivery** to see the simulated failure.
+2. Change **Application release** to **v2**. This disconnects the storefront, so choose **Connect reference project** again.
+3. Keep the same scenario and select **Check delivery** to see the successful lookup.
+
+**New workflow** clears the current cart, as does changing connection settings. Previously saved simulated orders stay in this browser.
+
+Slow response simulates a 1.2-second delay. For cancellation, click **Cancel execution** during the simulated 2.5-second delay. **Flush telemetry** shows the local SDK counters, including when the queue is empty. Saving a simulated order persists it to this browser before recording workflow completion; it does not process a payment.
 
 Manual tests, ordinary application controls and native callbacks have distinct application-reported source labels. Support detection alone is never proof of a native execution. See [compatibility](docs/COMPATIBILITY.md).
 
