@@ -1,6 +1,6 @@
 # Tally release readiness
 
-## Version 2.0.4 preparation
+## Version 2.0.5 preparation
 
 This patch covers SDK workflow lookup failures, `execute` getters and ingestion without the Prisma runtime enum. The SDK API and event schema 1 are unchanged. Node 24 and 26 verification and PostgreSQL upgrade checks must pass on the release commit.
 

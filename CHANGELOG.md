@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5
+
+- Inspect failed and unfinished calls in the offline trace. The sample cart resets when you change workflows or connections.
+
 ## 2.0.4
 
 - Keep both SDK tool events when workflow lookup throws. Omit the workflow metadata and increment `rejected`.
